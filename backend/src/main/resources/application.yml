@@ -1,0 +1,31 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: cafe-backend
+  datasource:
+    url: jdbc:h2:mem:cafe;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+cafe:
+  # 운영/미리보기 환경에서는 반드시 환경변수 CAFE_ADMIN_TOKEN 으로 덮어쓴다.
+  admin-token: ${CAFE_ADMIN_TOKEN:dev-admin-token}
+  cors:
+    allowed-origins: ${CAFE_CORS_ORIGINS:http://localhost:5173,https://*.ryanpp.com,https://*.pages.dev}
