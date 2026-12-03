@@ -52,6 +52,23 @@ class CafeApiTest {
     }
 
     @Test
+    void getsOrderById() throws Exception {
+        String body = """
+                {"customerName":"김철수","items":[{"menuId":2,"quantity":1}]}
+                """;
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/orders/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customerName").value("김철수"))
+                .andExpect(jsonPath("$.items[0].menuName").value("카페라떼"));
+
+        mvc.perform(get("/api/orders/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void rejectsSoldOutMenu() throws Exception {
         String body = """
                 {"customerName":"홍길동","items":[{"menuId":4,"quantity":1}]}

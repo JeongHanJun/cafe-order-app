@@ -34,6 +34,11 @@ public class OrderController {
         return orderService.list(customerName);
     }
 
+    @GetMapping("/{id}")
+    public CafeOrder get(@PathVariable Long id) {
+        return orderService.get(id);
+    }
+
     @PatchMapping("/{id}/status")
     public CafeOrder changeStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
         return orderService.changeStatus(id, status);

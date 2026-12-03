@@ -49,10 +49,15 @@ public class OrderService {
         return orderRepository.findByCustomerNameOrderByCreatedAtDesc(customerName.trim());
     }
 
+    @Transactional(readOnly = true)
+    public CafeOrder get(Long id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."));
+    }
+
     @Transactional
     public CafeOrder changeStatus(Long id, OrderStatus status) {
-        CafeOrder order = orderRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."));
+        CafeOrder order = get(id);
         order.changeStatus(status);
         return order;
     }
