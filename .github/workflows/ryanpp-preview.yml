@@ -2,6 +2,8 @@
 # edit-app.ryanpp.com 플랫폼이 repository_dispatch 로 호출한다.
 # 이 파일은 기본 브랜치(main)에만 있으면 되고, 빌드 대상 브랜치는 client_payload.sha 로 체크아웃한다.
 # 소스는 읽기만 하며 어떤 브랜치에도 push 하지 않는다.
+# client_payload: node_version / java_version 으로 빌드 버전을 고르고,
+# lock_update 가 true 면 package-lock.json 을 새로 만들어 아티팩트(lockfile)로 돌려준다(커밋은 플랫폼이 ai/ 브랜치에만 한다).
 name: ryanpp-preview
 run-name: preview ${{ github.event.client_payload.build_id }} (${{ github.event.client_payload.ref }})
 
@@ -23,14 +25,14 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: ${{ github.event.client_payload.node_version || '22' }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: ${{ github.event.client_payload.java_version || '21' }}
           cache: maven
 
       # 프론트: 플랫폼이 서빙할 때 /__RYANPP_BASE__ 를 실제 미리보기 경로로 치환한다
@@ -38,8 +40,13 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_BASE: /__RYANPP_BASE__
+          LOCK_UPDATE: ${{ github.event.client_payload.lock_update }}
         run: |
-          npm ci
+          if [ "$LOCK_UPDATE" = "true" ]; then
+            npm install --no-audit --no-fund
+          else
+            npm ci
+          fi
           npx vite build --base=/__RYANPP_BASE__/
 
       - name: Build backend
@@ -53,6 +60,13 @@ jobs:
           name: frontend
           path: frontend/dist
           compression-level: 6
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: github.event.client_payload.lock_update
+        with:
+          name: lockfile
+          path: frontend/package-lock.json
           retention-days: 7
 
       - uses: actions/upload-artifact@v4
