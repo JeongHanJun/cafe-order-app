@@ -166,7 +166,7 @@ button { font: inherit; cursor: pointer; }
 .menu-list .menu-card__body { flex-direction: column; align-items: stretch; gap: 4px; }
 .menu-list .menu-card__thumb { width: 100%; height: 48px; border-radius: 10px; font-size: 38px; line-height: 1; }
 .menu-list .menu-card__info { width: 100%; text-align: center; }
-.menu-list .menu-card__name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-list .menu-card__name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-list .menu-card__desc { display: none; }
 .menu-list .menu-card__price { margin-top: 0; font-size: 12px; }
 .menu-list .menu-card .btn { width: 100%; padding: 5px 0; font-size: 12px; border-radius: 8px; }
